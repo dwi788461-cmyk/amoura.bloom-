@@ -145,8 +145,8 @@ export function FinanceChart({
   }, [transactions, expenses, bodyFont]);
 
   return (
-    <div className="relative h-64 sm:h-72 w-full">
-      <canvas ref={canvasRef} />
+    <div className="relative h-60 sm:h-72 w-full min-w-0 max-w-full overflow-hidden">
+      <canvas ref={canvasRef} className="block w-full max-w-full" />
     </div>
   );
 }

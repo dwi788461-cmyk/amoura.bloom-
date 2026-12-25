@@ -5,11 +5,12 @@ import { LoginScreen } from './components/LoginScreen';
 import { ProductsTab } from './components/ProductsTab';
 import { ReportsTab } from './components/ReportsTab';
 import { SettingsTab } from './components/SettingsTab';
-import { Sidebar } from './components/Sidebar';
+import { MobileBottomNav, Sidebar } from './components/Sidebar';
 import { ToastContainer } from './components/ToastContainer';
 import { Topbar } from './components/Topbar';
 import { TransactionsTab } from './components/TransactionsTab';
 import { DEFAULT_FONTS, DEFAULT_LOGO_DATA_URL } from './constants';
+import { useViewportZoomLock } from './hooks/useViewportZoomLock';
 import {
   clearFonts,
   clearLogo,
@@ -37,6 +38,9 @@ import type {
 } from './types';
 
 export default function App() {
+  // Catatan: penguncian zoom diminta khusus untuk mode aplikasi internal/dashboard
+  useViewportZoomLock();
+
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => loadAuth());
   const [activeTab, setActiveTab] = useState<TabId>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -235,11 +239,11 @@ export default function App() {
     <div
       className={`app-shell-root ${
         invoiceTx ? 'has-invoice-modal' : ''
-      } min-h-dvh flex flex-col md:flex-row overflow-x-hidden bg-cream text-dark-brown print:block print:min-h-0 print:overflow-visible print:bg-white`}
+      } h-dvh w-full max-w-full overflow-hidden flex flex-col md:flex-row box-border bg-cream text-dark-brown print:block print:h-auto print:min-h-0 print:overflow-visible print:bg-white`}
     >
       <ToastContainer toasts={toasts} />
 
-      <div className="app-shell-chrome flex-1 flex flex-col md:flex-row min-w-0 w-full">
+      <div className="app-shell-chrome flex-1 min-h-0 min-w-0 w-full max-w-full overflow-hidden flex flex-col md:flex-row">
         <Sidebar
           activeTab={activeTab}
           onSelectTab={setActiveTab}
@@ -253,7 +257,7 @@ export default function App() {
           onLogout={handleLogout}
         />
 
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
           <Topbar
             activeTab={activeTab}
             storeName={storeInfo.name}
@@ -269,7 +273,8 @@ export default function App() {
             onNewTransaction={handleOpenNewTransactionFromDashboard}
           />
 
-          <main className="flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-6 md:pb-8 lg:px-8 lg:py-8 lg:pb-10 max-w-7xl mx-auto w-full min-w-0">
+          <main className="flex-1 min-h-0 min-w-0 w-full overflow-y-auto overflow-x-hidden overscroll-contain box-border">
+            <div className="px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 max-w-7xl mx-auto w-full min-w-0 box-border">
             {activeTab === 'dashboard' && (
               <DashboardTab
                 transactions={appData.transactions}
@@ -333,7 +338,16 @@ export default function App() {
                 onNotify={showToast}
               />
             )}
+            </div>
           </main>
+
+          <MobileBottomNav
+            activeTab={activeTab}
+            onSelectTab={(tab) => {
+              setActiveTab(tab);
+              setMobileMenuOpen(false);
+            }}
+          />
         </div>
       </div>
 

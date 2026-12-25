@@ -27,7 +27,7 @@ export function LoginScreen({ logo, onSuccess, onError }: LoginScreenProps) {
   };
 
   return (
-    <div className="min-h-dvh bg-cream flex items-center justify-center p-4">
+    <div className="h-dvh w-full overflow-y-auto overflow-x-hidden overscroll-contain bg-cream flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl w-full max-w-md p-8 border border-soft-beige card-shadow animate-fade">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-24 h-24 rounded-full bg-cream flex items-center justify-center border border-soft-beige mb-3 overflow-hidden">

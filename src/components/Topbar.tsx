@@ -36,7 +36,7 @@ export function Topbar({
   onNewTransaction,
 }: TopbarProps) {
   return (
-    <header className="hidden md:flex h-16 sticky top-0 z-20 bg-cream/90 backdrop-blur-md border-b border-soft-beige/90 px-6 lg:px-8 items-center justify-between gap-4 no-print">
+    <header className="hidden md:flex shrink-0 w-full max-w-full h-16 z-20 bg-cream border-b border-soft-beige/90 px-6 lg:px-8 items-center justify-between gap-4 box-border overflow-hidden no-print">
       {/* Left: Brand & Contextual Breadcrumb */}
       <div className="flex items-center gap-2 min-w-0">
         <span className="font-serif font-bold text-lg text-dark-brown whitespace-nowrap shrink-0">

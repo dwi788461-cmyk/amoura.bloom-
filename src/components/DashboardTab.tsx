@@ -27,8 +27,8 @@ const PERIOD_LABELS: Record<PeriodFilter, string> = {
 const COMPACT_PERIOD_OPTIONS: { id: PeriodFilter; label: string }[] = [
   { id: 'all', label: 'Semua' },
   { id: 'daily', label: 'Hari Ini' },
-  { id: 'monthly', label: 'Bulan Ini' },
-  { id: 'yearly', label: 'Tahun Ini' },
+  { id: 'monthly', label: 'Bulan' },
+  { id: 'yearly', label: 'Tahun' },
 ];
 
 function parseLocalDate(dateStr: string): Date {
@@ -156,7 +156,11 @@ export function DashboardTab({
       </div>
 
       {/* Period Filter Strip for Mobile & Tablet (< xl; desktop xl+ shows in Topbar) */}
-      <div className="xl:hidden flex items-center gap-1 p-1 rounded-xl bg-white border border-soft-beige w-full sm:w-fit overflow-x-auto">
+      <div
+        role="group"
+        aria-label="Filter periode"
+        className="xl:hidden grid grid-cols-4 gap-1 p-1 rounded-xl bg-white border border-soft-beige w-full max-w-full sm:max-w-md box-border no-scrollbar"
+      >
         {COMPACT_PERIOD_OPTIONS.map((opt) => {
           const isActive = periodFilter === opt.id;
           return (
@@ -164,7 +168,7 @@ export function DashboardTab({
               key={opt.id}
               type="button"
               onClick={() => onPeriodChange(opt.id)}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-w-0 px-1.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 truncate cursor-pointer ${
                 isActive
                   ? 'bg-dark-brown text-cream'
                   : 'text-muted-brown hover:text-dark-brown hover:bg-cream/60'
@@ -284,17 +288,17 @@ export function DashboardTab({
       </div>
 
       {/* Multi-column Analytics Row: 8/4 on desktop */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
-        <div className="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-6 border border-soft-beige card-shadow flex flex-col min-w-0">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <h3 className="font-serif text-base sm:text-lg font-semibold text-dark-brown truncate">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6 items-stretch w-full min-w-0">
+        <div className="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-6 border border-soft-beige card-shadow flex flex-col min-w-0 max-w-full overflow-hidden box-border">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3 mb-4 min-w-0">
+            <h3 className="font-serif text-base sm:text-lg font-semibold text-dark-brown leading-snug">
               Grafik Pemasukan &amp; Pengeluaran
             </h3>
             <span className="text-xs text-muted-brown whitespace-nowrap shrink-0">
               6 Bulan Terakhir
             </span>
           </div>
-          <div className="flex-1 flex items-center min-w-0">
+          <div className="flex-1 flex items-center min-w-0 max-w-full overflow-hidden">
             <FinanceChart
               transactions={transactions}
               expenses={expenses}

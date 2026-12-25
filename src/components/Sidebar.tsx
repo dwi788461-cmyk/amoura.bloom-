@@ -39,6 +39,50 @@ const NAV_ITEMS: {
   { id: 'settings', label: 'Pengaturan', shortLabel: 'Atur', icon: Settings },
 ];
 
+// 4 item utama sejajar presisi untuk bottom navigation HP (Pengaturan tersedia di menu hamburger)
+const MOBILE_BOTTOM_NAV_ITEMS = NAV_ITEMS.slice(0, 4);
+
+interface MobileBottomNavProps {
+  activeTab: TabId;
+  onSelectTab: (tab: TabId) => void;
+}
+
+export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps) {
+  return (
+    <nav
+      aria-label="Navigasi bawah"
+      className="md:hidden shrink-0 w-full max-w-full bg-white border-t border-soft-beige px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] box-border overflow-hidden no-print z-30"
+    >
+      <div className="grid grid-cols-4 gap-1 w-full min-w-0">
+        {MOBILE_BOTTOM_NAV_ITEMS.map(({ id, shortLabel, icon: Icon }) => {
+          const isActive = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelectTab(id)}
+              className={`min-h-[46px] min-w-0 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors cursor-pointer whitespace-nowrap overflow-hidden ${
+                isActive
+                  ? 'text-dark-brown bg-cream'
+                  : 'text-muted-brown hover:text-dark-brown'
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" strokeWidth={isActive ? 2.2 : 1.8} />
+              <span
+                className={`text-[10.5px] leading-tight truncate max-w-full ${
+                  isActive ? 'font-semibold' : 'font-medium'
+                }`}
+              >
+                {shortLabel}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 export function Sidebar({
   activeTab,
   onSelectTab,
@@ -65,8 +109,8 @@ export function Sidebar({
 
   return (
     <>
-      {/* Mobile Header (< 768px) — compact 52px */}
-      <header className="md:hidden h-[52px] bg-white/95 backdrop-blur-md border-b border-soft-beige px-3.5 flex items-center justify-between sticky top-0 z-30 no-print">
+      {/* Mobile Header (< 768px) — shrink-0 locked inside h-dvh shell */}
+      <header className="md:hidden shrink-0 w-full max-w-full min-h-[52px] bg-white border-b border-soft-beige px-3.5 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] flex items-center justify-between box-border overflow-hidden z-30 no-print">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-full bg-cream flex items-center justify-center border border-soft-beige overflow-hidden shrink-0">
             <img
@@ -104,15 +148,15 @@ export function Sidebar({
         />
       )}
 
-      {/* Sidebar (Slide-over drawer on mobile, collapsible rail on tablet/desktop) */}
+      {/* Sidebar (Slide-over drawer on mobile, locked full-height rail on tablet/desktop) */}
       <aside
         aria-label="Navigasi samping"
-        className={`fixed md:sticky top-0 left-0 z-50 md:z-30 h-dvh bg-white border-r border-soft-beige flex flex-col justify-between transition-[transform,width] duration-200 ease-out no-print shrink-0 ${
+        className={`fixed md:static top-0 left-0 z-50 md:z-20 h-dvh md:h-full bg-white border-r border-soft-beige flex flex-col justify-between transition-[transform,width] duration-200 ease-out no-print shrink-0 overflow-hidden box-border ${
           mobileOpen ? 'translate-x-0 w-64' : '-translate-x-full md:translate-x-0'
         } ${collapsed ? 'md:w-[76px]' : 'md:w-64'}`}
       >
-        <div className={`${collapsed ? 'md:p-3' : 'p-5'} p-5 overflow-y-auto overflow-x-hidden`}>
-          {/* Brand Identity + Collapse Button */}
+        <div className={`${collapsed ? 'md:p-3' : 'p-5'} p-5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain`}>
+          {/* Brand Identity */}
           <div
             className={`flex flex-col items-center text-center mb-6 pb-5 border-b border-soft-beige/70 ${
               collapsed ? 'md:mb-4 md:pb-4' : ''
@@ -195,7 +239,7 @@ export function Sidebar({
 
         {/* Footer Info & Collapse Toggle */}
         <div
-          className={`border-t border-soft-beige/70 space-y-2.5 ${
+          className={`shrink-0 border-t border-soft-beige/70 space-y-2.5 ${
             collapsed ? 'md:p-3 p-5' : 'p-5'
           }`}
         >
@@ -210,7 +254,6 @@ export function Sidebar({
             </p>
           </div>
 
-          {/* Collapse / Expand button (tablet & desktop) */}
           <button
             type="button"
             onClick={onToggleCollapse}
@@ -244,35 +287,6 @@ export function Sidebar({
           </button>
         </div>
       </aside>
-
-      {/* Mobile Bottom Navigation Bar (< 768px) */}
-      <nav
-        aria-label="Navigasi bawah"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-soft-beige px-1.5 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] no-print"
-      >
-        <div className="grid grid-cols-5 gap-1">
-          {NAV_ITEMS.map(({ id, shortLabel, icon: Icon }) => {
-            const isActive = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleNavClick(id)}
-                className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'text-dark-brown bg-cream'
-                    : 'text-muted-brown hover:text-dark-brown'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" strokeWidth={isActive ? 2.2 : 1.8} />
-                <span className={`text-[10px] leading-tight ${isActive ? 'font-semibold' : 'font-medium'}`}>
-                  {shortLabel}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
     </>
   );
 }

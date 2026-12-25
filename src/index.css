@@ -16,19 +16,59 @@
   --font-body: 'Plus Jakarta Sans';
 }
 
+/* Catatan aksesibilitas: pembatasan zoom/touch-action ini diminta khusus untuk mode aplikasi internal/dashboard */
 @layer base {
-  html {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overflow-x: clip;
+    overscroll-behavior: none;
     background-color: #FFF5DF;
     color: #68351F;
     font-family: var(--font-body), sans-serif;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    touch-action: pan-y;
   }
 
-  body {
-    background-color: #FFF5DF;
-    color: #68351F;
-    font-family: var(--font-body), sans-serif;
+  button,
+  a,
+  [role="button"],
+  select,
+  label {
+    touch-action: manipulation;
   }
+
+  /* Mencegah auto-zoom fokus input di iOS Safari / WA Business WebView */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .font-serif {
