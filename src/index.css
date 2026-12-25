@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FFF5DF;
+  --color-dark-brown: #68351F;
+  --color-soft-beige: #E9D8C5;
+  --color-muted-brown: #A58A76;
+  --color-rose-bloom: #E2A4BC;
+  --color-soft-cream: #FFFDF7;
+  --font-serif: var(--font-heading), serif;
+  --font-sans: var(--font-body), sans-serif;
+}
+
+:root {
+  --font-heading: 'Playfair Display';
+  --font-body: 'Plus Jakarta Sans';
+}
+
+@layer base {
+  html {
+    background-color: #FFF5DF;
+    color: #68351F;
+    font-family: var(--font-body), sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: #FFF5DF;
+    color: #68351F;
+    font-family: var(--font-body), sans-serif;
+  }
+}
+
+.font-serif {
+  font-family: var(--font-heading), serif !important;
+}
+
+.font-sans {
+  font-family: var(--font-body), sans-serif !important;
+}
+
+.card-shadow {
+  box-shadow: 0 10px 30px -10px rgba(104, 53, 31, 0.08);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FFF5DF;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E9D8C5;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A58A76;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade {
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade {
+    animation: none;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #invoice-print-area,
+  #invoice-print-area * {
+    visibility: visible;
+  }
+  #invoice-print-area {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff;
+    padding: 24px;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

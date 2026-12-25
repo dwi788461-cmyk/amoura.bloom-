@@ -1,0 +1,6 @@
+{
+  "name": "amoura.bloome",
+  "description": "Aplikasi manajemen bisnis studio floral untuk katalog harga, transaksi, invoice, laporan keuangan, dan kustomisasi brand.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
