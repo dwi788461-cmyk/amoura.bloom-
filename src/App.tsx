@@ -224,79 +224,85 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row overflow-x-hidden bg-cream text-dark-brown">
+    <div
+      className={`app-shell-root ${
+        invoiceTx ? 'has-invoice-modal' : ''
+      } min-h-screen flex flex-col md:flex-row overflow-x-hidden bg-cream text-dark-brown print:block print:min-h-0 print:overflow-visible print:bg-white`}
+    >
       <ToastContainer toasts={toasts} />
 
-      <Sidebar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        logo={logo}
-        storeName={storeInfo.name}
-        mobileOpen={mobileMenuOpen}
-        onToggleMobile={() => setMobileMenuOpen((prev) => !prev)}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-        onLogout={handleLogout}
-      />
+      <div className="app-shell-chrome flex-1 flex flex-col md:flex-row min-w-0 w-full">
+        <Sidebar
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          logo={logo}
+          storeName={storeInfo.name}
+          mobileOpen={mobileMenuOpen}
+          onToggleMobile={() => setMobileMenuOpen((prev) => !prev)}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+          onLogout={handleLogout}
+        />
 
-      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full min-w-0">
-        {activeTab === 'dashboard' && (
-          <DashboardTab
-            transactions={appData.transactions}
-            expenses={appData.expenses}
-            bodyFont={fonts.body}
-            onNewTransaction={handleOpenNewTransactionFromDashboard}
-            onViewAllTransactions={() => setActiveTab('transactions')}
-          />
-        )}
+        <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full min-w-0">
+          {activeTab === 'dashboard' && (
+            <DashboardTab
+              transactions={appData.transactions}
+              expenses={appData.expenses}
+              bodyFont={fonts.body}
+              onNewTransaction={handleOpenNewTransactionFromDashboard}
+              onViewAllTransactions={() => setActiveTab('transactions')}
+            />
+          )}
 
-        {activeTab === 'products' && (
-          <ProductsTab
-            products={appData.products}
-            onSaveProduct={handleSaveProduct}
-            onDeleteProduct={handleDeleteProduct}
-          />
-        )}
+          {activeTab === 'products' && (
+            <ProductsTab
+              products={appData.products}
+              onSaveProduct={handleSaveProduct}
+              onDeleteProduct={handleDeleteProduct}
+            />
+          )}
 
-        {activeTab === 'transactions' && (
-          <TransactionsTab
-            products={appData.products}
-            transactions={appData.transactions}
-            modalOpen={txModalOpen}
-            onOpenModal={() => setTxModalOpen(true)}
-            onCloseModal={() => setTxModalOpen(false)}
-            onSaveTransaction={handleSaveTransaction}
-            onToggleStatus={handleToggleTxStatus}
-            onDeleteTransaction={handleDeleteTransaction}
-            onOpenInvoice={(tx) => setInvoiceTx(tx)}
-            onWarn={(msg) => showToast(msg, 'error')}
-          />
-        )}
+          {activeTab === 'transactions' && (
+            <TransactionsTab
+              products={appData.products}
+              transactions={appData.transactions}
+              modalOpen={txModalOpen}
+              onOpenModal={() => setTxModalOpen(true)}
+              onCloseModal={() => setTxModalOpen(false)}
+              onSaveTransaction={handleSaveTransaction}
+              onToggleStatus={handleToggleTxStatus}
+              onDeleteTransaction={handleDeleteTransaction}
+              onOpenInvoice={(tx) => setInvoiceTx(tx)}
+              onWarn={(msg) => showToast(msg, 'error')}
+            />
+          )}
 
-        {activeTab === 'reports' && (
-          <ReportsTab
-            transactions={appData.transactions}
-            expenses={appData.expenses}
-            onSaveExpense={handleSaveExpense}
-            onDeleteExpense={handleDeleteExpense}
-          />
-        )}
+          {activeTab === 'reports' && (
+            <ReportsTab
+              transactions={appData.transactions}
+              expenses={appData.expenses}
+              onSaveExpense={handleSaveExpense}
+              onDeleteExpense={handleDeleteExpense}
+            />
+          )}
 
-        {activeTab === 'settings' && (
-          <SettingsTab
-            logo={logo}
-            fonts={fonts}
-            storeInfo={storeInfo}
-            appData={appData}
-            onUpdateLogo={handleUpdateLogo}
-            onResetLogo={handleResetLogo}
-            onChangeFonts={handleChangeFonts}
-            onResetFonts={handleResetFonts}
-            onSaveStoreInfo={handleSaveStoreInfo}
-            onImportData={handleImportData}
-            onNotify={showToast}
-          />
-        )}
-      </main>
+          {activeTab === 'settings' && (
+            <SettingsTab
+              logo={logo}
+              fonts={fonts}
+              storeInfo={storeInfo}
+              appData={appData}
+              onUpdateLogo={handleUpdateLogo}
+              onResetLogo={handleResetLogo}
+              onChangeFonts={handleChangeFonts}
+              onResetFonts={handleResetFonts}
+              onSaveStoreInfo={handleSaveStoreInfo}
+              onImportData={handleImportData}
+              onNotify={showToast}
+            />
+          )}
+        </main>
+      </div>
 
       {invoiceTx && (
         <InvoiceModal
@@ -304,7 +310,7 @@ export default function App() {
           storeInfo={storeInfo}
           logo={logo}
           onClose={() => setInvoiceTx(null)}
-          onCopied={() => showToast('Teks invoice disalin ke clipboard')}
+          onNotify={showToast}
         />
       )}
     </div>
