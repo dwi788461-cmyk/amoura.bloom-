@@ -80,7 +80,7 @@ export function SettingsTab({
   const handleStoreSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSaveStoreInfo({
-      name: storeName.trim() || 'amoura.bloome',
+      name: storeName.trim() || 'amoura.bloomé',
       wa: storeWa.trim(),
       address: storeAddress.trim(),
       footer: storeFooter.trim(),
@@ -314,7 +314,7 @@ export function SettingsTab({
                 Pratinjau Tipografi
               </p>
               <h4 className="font-serif text-2xl font-bold text-dark-brown">
-                amoura.bloome — Floral Studio
+                amoura.bloomé — Floral Studio
               </h4>
               <p className="text-sm text-dark-brown/80 leading-relaxed">
                 Setiap rangkaian bunga dibuat dengan penuh cinta untuk momen
@@ -400,7 +400,7 @@ export function SettingsTab({
               type="text"
               value={storeFooter}
               onChange={(e) => setStoreFooter(e.target.value)}
-              placeholder="Terima kasih telah berbelanja di amoura.bloome!"
+              placeholder="Terima kasih telah berbelanja di amoura.bloomé!"
               className="w-full px-4 py-2.5 rounded-xl bg-cream/50 border border-soft-beige text-sm text-dark-brown focus:outline-none focus:border-dark-brown"
             />
           </div>

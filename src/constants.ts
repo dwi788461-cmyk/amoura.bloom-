@@ -56,10 +56,10 @@ export const DEFAULT_FONTS: FontSettings = {
 };
 
 export const DEFAULT_STORE_INFO: StoreInfo = {
-  name: 'amoura.bloome',
+  name: 'amoura.bloomé',
   wa: '0812-3456-7890',
   address: 'Studio Floral Amoura Bloome, Indonesia',
-  footer: 'Terima kasih telah mempercayakan momen istimewa Anda kepada amoura.bloome.',
+  footer: 'Terima kasih telah mempercayakan momen istimewa Anda kepada amoura.bloomé.',
 };
 
 export const DEFAULT_LOGO_DATA_URL =

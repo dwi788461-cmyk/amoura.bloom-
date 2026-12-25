@@ -42,7 +42,7 @@ export function LoginScreen({ logo, onSuccess, onError }: LoginScreenProps) {
             />
           </div>
           <h1 className="font-serif font-bold text-3xl text-dark-brown tracking-tight">
-            amoura.bloome
+            amoura.bloomé
           </h1>
           <p className="text-xs tracking-wide text-muted-brown mt-1">
             Masuk ke Menu Utama

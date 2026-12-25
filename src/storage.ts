@@ -93,7 +93,18 @@ export function loadStoreInfo(): StoreInfo {
   try {
     const raw = localStorage.getItem(STORE_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_STORE_INFO };
-    return { ...DEFAULT_STORE_INFO, ...(JSON.parse(raw) as Partial<StoreInfo>) };
+    const parsed = JSON.parse(raw) as Partial<StoreInfo>;
+    const merged = { ...DEFAULT_STORE_INFO, ...parsed };
+    if (merged.name === 'amoura.bloome') {
+      merged.name = 'amoura.bloomé';
+    }
+    if (
+      merged.footer ===
+      'Terima kasih telah mempercayakan momen istimewa Anda kepada amoura.bloome.'
+    ) {
+      merged.footer = DEFAULT_STORE_INFO.footer;
+    }
+    return merged;
   } catch {
     return { ...DEFAULT_STORE_INFO };
   }

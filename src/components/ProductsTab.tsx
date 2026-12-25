@@ -42,7 +42,7 @@ function ProductImage({ src, alt }: { src: string; alt: string }) {
       <div className="w-full h-40 rounded-xl bg-cream border border-soft-beige/60 mb-4 flex flex-col items-center justify-center text-rose-bloom">
         <Flower2 className="w-10 h-10 mb-1" strokeWidth={1.6} />
         <span className="text-xs text-muted-brown font-serif italic">
-          amoura.bloome
+          amoura.bloomé
         </span>
       </div>
     );

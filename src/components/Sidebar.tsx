@@ -69,7 +69,7 @@ export function Sidebar({
             />
           </div>
           <span className="font-serif font-bold text-lg text-dark-brown truncate whitespace-nowrap">
-            {storeName || 'amoura.bloome'}
+            {storeName || 'amoura.bloomé'}
           </span>
         </div>
         <button
@@ -112,7 +112,7 @@ export function Sidebar({
               />
             </div>
             <h1 className="font-serif font-bold text-2xl text-dark-brown tracking-tight truncate max-w-full">
-              {storeName || 'amoura.bloome'}
+              {storeName || 'amoura.bloomé'}
             </h1>
             <p className="text-xs tracking-wide text-muted-brown mt-1">
               Floral &amp; Business
