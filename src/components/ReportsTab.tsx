@@ -370,7 +370,7 @@ export function ReportsTab({
           aria-modal="true"
           className="fixed inset-0 bg-dark-brown/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-soft-beige animate-fade">
+          <div className="bg-white rounded-3xl w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl border border-soft-beige animate-fade">
             <div className="p-6 border-b border-soft-beige flex items-center justify-between">
               <h3 className="font-serif text-2xl font-semibold text-dark-brown">
                 Catat Pengeluaran

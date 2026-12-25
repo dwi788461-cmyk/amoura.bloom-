@@ -7,6 +7,7 @@ import { ReportsTab } from './components/ReportsTab';
 import { SettingsTab } from './components/SettingsTab';
 import { Sidebar } from './components/Sidebar';
 import { ToastContainer } from './components/ToastContainer';
+import { Topbar } from './components/Topbar';
 import { TransactionsTab } from './components/TransactionsTab';
 import { DEFAULT_FONTS, DEFAULT_LOGO_DATA_URL } from './constants';
 import {
@@ -27,6 +28,7 @@ import type {
   AppData,
   Expense,
   FontSettings,
+  PeriodFilter,
   Product,
   StoreInfo,
   TabId,
@@ -38,6 +40,12 @@ export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => loadAuth());
   const [activeTab, setActiveTab] = useState<TabId>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth >= 768 && window.innerWidth < 1024;
+  });
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('all');
+  const [globalSearch, setGlobalSearch] = useState('');
 
   const [appData, setAppData] = useState<AppData>(() => loadAppData());
   const [logo, setLogo] = useState<string>(() => loadLogo());
@@ -227,7 +235,7 @@ export default function App() {
     <div
       className={`app-shell-root ${
         invoiceTx ? 'has-invoice-modal' : ''
-      } min-h-screen flex flex-col md:flex-row overflow-x-hidden bg-cream text-dark-brown print:block print:min-h-0 print:overflow-visible print:bg-white`}
+      } min-h-dvh flex flex-col md:flex-row overflow-x-hidden bg-cream text-dark-brown print:block print:min-h-0 print:overflow-visible print:bg-white`}
     >
       <ToastContainer toasts={toasts} />
 
@@ -237,71 +245,96 @@ export default function App() {
           onSelectTab={setActiveTab}
           logo={logo}
           storeName={storeInfo.name}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
           mobileOpen={mobileMenuOpen}
           onToggleMobile={() => setMobileMenuOpen((prev) => !prev)}
           onCloseMobile={() => setMobileMenuOpen(false)}
           onLogout={handleLogout}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full min-w-0">
-          {activeTab === 'dashboard' && (
-            <DashboardTab
-              transactions={appData.transactions}
-              expenses={appData.expenses}
-              bodyFont={fonts.body}
-              onNewTransaction={handleOpenNewTransactionFromDashboard}
-              onViewAllTransactions={() => setActiveTab('transactions')}
-            />
-          )}
+        <div className="flex-1 flex flex-col min-w-0">
+          <Topbar
+            activeTab={activeTab}
+            storeName={storeInfo.name}
+            searchQuery={globalSearch}
+            onSearchChange={(val) => {
+              setGlobalSearch(val);
+              if (activeTab === 'reports' || activeTab === 'settings') {
+                setActiveTab('transactions');
+              }
+            }}
+            periodFilter={periodFilter}
+            onPeriodChange={setPeriodFilter}
+            onNewTransaction={handleOpenNewTransactionFromDashboard}
+          />
 
-          {activeTab === 'products' && (
-            <ProductsTab
-              products={appData.products}
-              onSaveProduct={handleSaveProduct}
-              onDeleteProduct={handleDeleteProduct}
-            />
-          )}
+          <main className="flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-6 md:pb-8 lg:px-8 lg:py-8 lg:pb-10 max-w-7xl mx-auto w-full min-w-0">
+            {activeTab === 'dashboard' && (
+              <DashboardTab
+                transactions={appData.transactions}
+                expenses={appData.expenses}
+                bodyFont={fonts.body}
+                periodFilter={periodFilter}
+                onPeriodChange={setPeriodFilter}
+                searchQuery={globalSearch}
+                onNewTransaction={handleOpenNewTransactionFromDashboard}
+                onViewAllTransactions={() => setActiveTab('transactions')}
+                onOpenInvoice={(tx) => setInvoiceTx(tx)}
+              />
+            )}
 
-          {activeTab === 'transactions' && (
-            <TransactionsTab
-              products={appData.products}
-              transactions={appData.transactions}
-              modalOpen={txModalOpen}
-              onOpenModal={() => setTxModalOpen(true)}
-              onCloseModal={() => setTxModalOpen(false)}
-              onSaveTransaction={handleSaveTransaction}
-              onToggleStatus={handleToggleTxStatus}
-              onDeleteTransaction={handleDeleteTransaction}
-              onOpenInvoice={(tx) => setInvoiceTx(tx)}
-              onWarn={(msg) => showToast(msg, 'error')}
-            />
-          )}
+            {activeTab === 'products' && (
+              <ProductsTab
+                products={appData.products}
+                onSaveProduct={handleSaveProduct}
+                onDeleteProduct={handleDeleteProduct}
+                externalSearch={globalSearch}
+              />
+            )}
 
-          {activeTab === 'reports' && (
-            <ReportsTab
-              transactions={appData.transactions}
-              expenses={appData.expenses}
-              onSaveExpense={handleSaveExpense}
-              onDeleteExpense={handleDeleteExpense}
-            />
-          )}
+            {activeTab === 'transactions' && (
+              <TransactionsTab
+                products={appData.products}
+                transactions={appData.transactions}
+                modalOpen={txModalOpen}
+                onOpenModal={() => setTxModalOpen(true)}
+                onCloseModal={() => setTxModalOpen(false)}
+                onSaveTransaction={handleSaveTransaction}
+                onToggleStatus={handleToggleTxStatus}
+                onDeleteTransaction={handleDeleteTransaction}
+                onOpenInvoice={(tx) => setInvoiceTx(tx)}
+                onWarn={(msg) => showToast(msg, 'error')}
+                externalSearch={globalSearch}
+              />
+            )}
 
-          {activeTab === 'settings' && (
-            <SettingsTab
-              logo={logo}
-              fonts={fonts}
-              storeInfo={storeInfo}
-              appData={appData}
-              onUpdateLogo={handleUpdateLogo}
-              onResetLogo={handleResetLogo}
-              onChangeFonts={handleChangeFonts}
-              onResetFonts={handleResetFonts}
-              onSaveStoreInfo={handleSaveStoreInfo}
-              onImportData={handleImportData}
-              onNotify={showToast}
-            />
-          )}
-        </main>
+            {activeTab === 'reports' && (
+              <ReportsTab
+                transactions={appData.transactions}
+                expenses={appData.expenses}
+                onSaveExpense={handleSaveExpense}
+                onDeleteExpense={handleDeleteExpense}
+              />
+            )}
+
+            {activeTab === 'settings' && (
+              <SettingsTab
+                logo={logo}
+                fonts={fonts}
+                storeInfo={storeInfo}
+                appData={appData}
+                onUpdateLogo={handleUpdateLogo}
+                onResetLogo={handleResetLogo}
+                onChangeFonts={handleChangeFonts}
+                onResetFonts={handleResetFonts}
+                onSaveStoreInfo={handleSaveStoreInfo}
+                onImportData={handleImportData}
+                onNotify={showToast}
+              />
+            )}
+          </main>
+        </div>
       </div>
 
       {invoiceTx && (

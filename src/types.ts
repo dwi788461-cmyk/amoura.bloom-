@@ -20,6 +20,8 @@ export type TabId = 'dashboard' | 'products' | 'transactions' | 'reports' | 'set
 
 export type ReportSubTab = 'profit' | 'income' | 'expense';
 
+export type PeriodFilter = 'all' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+
 export interface Product {
   id: string;
   name: string;

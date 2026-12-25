@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FileText, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { formatRp, getTodayISO, PAYMENT_METHODS } from '../constants';
 import type {
@@ -20,6 +20,7 @@ interface TransactionsTabProps {
   onDeleteTransaction: (id: string) => void;
   onOpenInvoice: (tx: Transaction) => void;
   onWarn: (message: string) => void;
+  externalSearch?: string;
 }
 
 interface TxFormState {
@@ -44,11 +45,16 @@ export function TransactionsTab({
   onDeleteTransaction,
   onOpenInvoice,
   onWarn,
+  externalSearch = '',
 }: TransactionsTabProps) {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(externalSearch);
   const [statusFilter, setStatusFilter] = useState<'ALL' | PaymentStatus>('ALL');
   const [methodFilter, setMethodFilter] = useState<'ALL' | PaymentMethod>('ALL');
   const [deleteTarget, setDeleteTarget] = useState<Transaction | null>(null);
+
+  useEffect(() => {
+    setSearch(externalSearch);
+  }, [externalSearch]);
 
   const activeProducts = useMemo(
     () => products.filter((p) => p.status === 'Aktif'),
@@ -212,20 +218,94 @@ export function TransactionsTab({
         </select>
       </div>
 
-      {/* Transactions Table */}
-      <div className="bg-white rounded-2xl border border-soft-beige card-shadow overflow-hidden">
+      {/* Mobile Transaction Cards (< 768px) */}
+      <div className="md:hidden space-y-3">
+        {filteredTx.length === 0 ? (
+          <div className="bg-white rounded-2xl p-8 text-center border border-soft-beige text-sm text-muted-brown">
+            Belum ada transaksi yang sesuai.
+          </div>
+        ) : (
+          filteredTx.map((t) => (
+            <div
+              key={t.id}
+              className="bg-white rounded-2xl p-4 border border-soft-beige card-shadow space-y-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-dark-brown truncate">
+                    {t.productName}
+                  </p>
+                  <p className="text-xs text-muted-brown mt-0.5 tabular-nums">
+                    {t.customer || 'Pelanggan'} · {t.date}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onToggleStatus(t.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                    t.status === 'Lunas'
+                      ? 'bg-emerald-50 text-emerald-800'
+                      : 'bg-amber-50 text-amber-800'
+                  }`}
+                >
+                  {t.status}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-soft-beige/70 text-xs">
+                <span className="text-muted-brown tabular-nums">
+                  {t.qty}× · {t.method}
+                </span>
+                <span className="font-serif text-base font-bold text-dark-brown tabular-nums">
+                  {formatRp(t.total)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenInvoice(t)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-cream text-dark-brown text-xs font-medium hover:bg-soft-beige transition cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  Invoice
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEditTx(t)}
+                  aria-label={`Edit transaksi ${t.productName}`}
+                  className="px-3 py-2 rounded-xl border border-soft-beige text-dark-brown hover:bg-cream transition cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(t)}
+                  aria-label={`Hapus transaksi ${t.productName}`}
+                  className="px-3 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Tablet & Desktop Transactions Table (>= 768px) */}
+      <div className="hidden md:block bg-white rounded-2xl border border-soft-beige card-shadow overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-cream/60 border-b border-soft-beige text-xs font-semibold text-muted-brown">
-                <th className="py-3.5 px-5 whitespace-nowrap">Tanggal</th>
-                <th className="py-3.5 px-5 whitespace-nowrap">Pelanggan</th>
-                <th className="py-3.5 px-5 whitespace-nowrap">Produk / Jasa</th>
-                <th className="py-3.5 px-5 text-center whitespace-nowrap">Qty</th>
-                <th className="py-3.5 px-5 text-right whitespace-nowrap">Total Bayar</th>
-                <th className="py-3.5 px-5 whitespace-nowrap">Metode</th>
-                <th className="py-3.5 px-5 whitespace-nowrap">Status</th>
-                <th className="py-3.5 px-5 text-right whitespace-nowrap">Aksi</th>
+                <th className="py-3.5 px-3 lg:px-5 whitespace-nowrap">Tanggal</th>
+                <th className="py-3.5 px-3 lg:px-5 whitespace-nowrap">Pelanggan</th>
+                <th className="py-3.5 px-3 lg:px-5 whitespace-nowrap">Produk / Jasa</th>
+                <th className="py-3.5 px-2.5 lg:px-4 text-center whitespace-nowrap">Qty</th>
+                <th className="py-3.5 px-3 lg:px-5 text-right whitespace-nowrap">Total Bayar</th>
+                <th className="py-3.5 px-3 lg:px-4 whitespace-nowrap hidden lg:table-cell">Metode</th>
+                <th className="py-3.5 px-3 lg:px-4 whitespace-nowrap">Status</th>
+                <th className="py-3.5 px-3 lg:px-5 text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-soft-beige/60 text-sm">
@@ -241,25 +321,25 @@ export function TransactionsTab({
               ) : (
                 filteredTx.map((t) => (
                   <tr key={t.id} className="hover:bg-cream/30 transition">
-                    <td className="py-3.5 px-5 whitespace-nowrap text-muted-brown tabular-nums">
+                    <td className="py-3.5 px-3 lg:px-5 whitespace-nowrap text-muted-brown tabular-nums text-xs lg:text-sm">
                       {t.date}
                     </td>
-                    <td className="py-3.5 px-5 font-medium text-dark-brown whitespace-nowrap">
+                    <td className="py-3.5 px-3 lg:px-5 font-medium text-dark-brown whitespace-nowrap">
                       {t.customer || '-'}
                     </td>
-                    <td className="py-3.5 px-5 text-dark-brown min-w-[180px]">
+                    <td className="py-3.5 px-3 lg:px-5 text-dark-brown max-w-[200px] lg:max-w-[240px] truncate">
                       {t.productName}
                     </td>
-                    <td className="py-3.5 px-5 text-center tabular-nums">
+                    <td className="py-3.5 px-2.5 lg:px-4 text-center tabular-nums">
                       {t.qty}
                     </td>
-                    <td className="py-3.5 px-5 font-semibold text-dark-brown text-right whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-3 lg:px-5 font-semibold text-dark-brown text-right whitespace-nowrap tabular-nums">
                       {formatRp(t.total)}
                     </td>
-                    <td className="py-3.5 px-5 text-muted-brown whitespace-nowrap">
+                    <td className="py-3.5 px-3 lg:px-4 text-muted-brown whitespace-nowrap hidden lg:table-cell">
                       {t.method}
                     </td>
-                    <td className="py-3.5 px-5 whitespace-nowrap">
+                    <td className="py-3.5 px-3 lg:px-4 whitespace-nowrap">
                       <button
                         type="button"
                         title="Klik untuk ubah status pembayaran"
@@ -273,7 +353,7 @@ export function TransactionsTab({
                         {t.status}
                       </button>
                     </td>
-                    <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-3 lg:px-5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -319,7 +399,7 @@ export function TransactionsTab({
           aria-modal="true"
           className="fixed inset-0 bg-dark-brown/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-soft-beige animate-fade">
+          <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90dvh] overflow-y-auto shadow-2xl border border-soft-beige animate-fade">
             <div className="p-6 border-b border-soft-beige flex items-center justify-between sticky top-0 bg-white z-10">
               <h3 className="font-serif text-2xl font-semibold text-dark-brown">
                 {form.id ? 'Edit Transaksi' : 'Catat Transaksi Baru'}

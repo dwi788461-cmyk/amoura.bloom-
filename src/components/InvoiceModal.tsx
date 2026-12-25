@@ -272,7 +272,7 @@ export function InvoiceModal({
     >
       <div
         id="invoice-modal-card"
-        className="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl border border-[#E9D8C5] animate-fade"
+        className="bg-white rounded-3xl w-full max-w-2xl max-h-[92dvh] overflow-y-auto shadow-2xl border border-[#E9D8C5] animate-fade"
       >
         {/* Modal Header (hidden when printing) */}
         <div className="p-4 sm:p-5 border-b border-[#E9D8C5] flex items-center justify-between sticky top-0 bg-white z-10 no-print">

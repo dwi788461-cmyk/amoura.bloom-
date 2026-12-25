@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Flower2, Plus, Search, Trash2, X } from 'lucide-react';
 import { formatRp, PRODUCT_CATEGORIES } from '../constants';
 import type { Product, ProductCategory, ProductStatus } from '../types';
@@ -8,6 +8,7 @@ interface ProductsTabProps {
   products: Product[];
   onSaveProduct: (product: Product, isEdit: boolean) => void;
   onDeleteProduct: (id: string) => void;
+  externalSearch?: string;
 }
 
 type SortOption = 'name' | 'price-asc' | 'price-desc' | 'margin-desc';
@@ -63,13 +64,18 @@ export function ProductsTab({
   products,
   onSaveProduct,
   onDeleteProduct,
+  externalSearch = '',
 }: ProductsTabProps) {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(externalSearch);
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | ProductCategory>('ALL');
   const [sortBy, setSortBy] = useState<SortOption>('name');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<ProductFormState>(EMPTY_FORM);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+
+  useEffect(() => {
+    setSearch(externalSearch);
+  }, [externalSearch]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -291,7 +297,7 @@ export function ProductsTab({
           aria-modal="true"
           className="fixed inset-0 bg-dark-brown/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-soft-beige animate-fade">
+          <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90dvh] overflow-y-auto shadow-2xl border border-soft-beige animate-fade">
             <div className="p-6 border-b border-soft-beige flex items-center justify-between sticky top-0 bg-white z-10">
               <h3 className="font-serif text-2xl font-semibold text-dark-brown">
                 {form.id ? 'Edit Produk / Jasa' : 'Tambah Produk / Jasa'}
